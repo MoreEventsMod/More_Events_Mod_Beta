@@ -383,60 +383,24 @@ fleet_event = {
 		}
 	}
 	immediate = {
+		clear_fleet_actions = this
 		solar_system = {
 			save_event_target_as = surveyor_system
 			set_star_flag = mem_surveyor_visited
 			remove_star_flag = mem_surveyor_next_target
 			# log = "[This.GetName] visited"
-			closest_system = {
+			random_neighbor_system = {
 				# Find the most appealing system
 				limit = {
 					NOR = {
 						has_star_flag = mem_surveyor_visited
-						has_star_flag = hostile_system
-						has_star_flag = formless_system
-						has_star_flag = sealed_system
-						has_star_flag = lcluster
-						has_star_flag = scavenger_bot_system
-						has_star_flag = elderly_tiyanki_system
-						any_ship_in_system = {
-							exists = owner
-							owner = {
-								OR = {
-									is_country_type = faction
-									is_country_type = amoeba
-									is_country_type = crystal
-									is_country_type = drone
-									is_country_type = cloud
-									is_guardian_country = yes
-									is_country_type = guardian_scavenger_bot
-									is_country_type = guardian_elderly_tiyanki
-									is_country_type = guardian_hatchling
-									# AND = {
-									# 	NOT = {
-									# 		is_country_type = default
-									# 	}
-									is_hostile = root.owner
-									#}
-								}
-							}
-						}
-					}
-					NAND = {
-						exists = space_owner
-						space_owner = {
-							OR = {
-								is_country_type = fallen_empire
-								is_country_type = awakened_fallen_empire
-								is_country_type = dormant_marauders
-								is_country_type = awakened_marauders
-								has_country_flag = mem_surveyor_attacked_surveyor
+						any_fleet_in_system = {
+							owner? = {
+								is_hostile = root.owner
 							}
 						}
 					}
 				}
-				min_steps = 1
-				max_steps = 1
 				set_star_flag = mem_surveyor_next_target
 			}
 			#Various effects go here
@@ -450,7 +414,6 @@ fleet_event = {
 				mem_surveyor_try_to_communicate = yes
 			}
 		}
-		clear_fleet_actions = this
 		queue_actions = {
 			find_closest_system = {
 				#Try to move to targeted system
@@ -471,48 +434,20 @@ fleet_event = {
 					}
 				}
 				failed = {
-					#If no system is flagged, no system is valid
+					#If no system is flagged and the probe cant reach it
+					# recalibrating takes time
 					wait = {
-						duration = 10
+						duration = 90
 					}
 					find_random_system = {
-						#Go somewhere
+						#Go somewhere, not neighbor and possible isolated
 						trigger = {
 							id = mem_surveyor.vanilla.3
 							NOR = {
 								has_star_flag = mem_surveyor_visited
-								has_star_flag = hostile_system
-								has_star_flag = formless_system
-								has_star_flag = sealed_system
-								has_star_flag = lcluster
-								has_star_flag = scavenger_bot_system
-								has_star_flag = elderly_tiyanki_system
-								any_ship_in_system = {
-									exists = owner
-									owner = {
-										OR = {
-											is_country_type = faction
-											is_country_type = amoeba
-											is_country_type = crystal
-											is_country_type = drone
-											is_country_type = cloud
-											is_guardian_country = yes
-											is_country_type = guardian_scavenger_bot
-											is_country_type = guardian_elderly_tiyanki
-											is_country_type = guardian_hatchling
-										}
-									}
-								}
-							}
-							NAND = {
-								exists = space_owner
-								space_owner = {
-									OR = {
-										is_country_type = fallen_empire
-										is_country_type = awakened_fallen_empire
-										is_country_type = dormant_marauders
-										is_country_type = awakened_marauders
-										has_country_flag = mem_surveyor_attacked_surveyor
+								any_fleet_in_system = {
+									owner? = {
+										is_hostile = root.owner
 									}
 								}
 							}
@@ -521,21 +456,20 @@ fleet_event = {
 							effect = {
 								id = mem_surveyor.vanilla.4
 								# log = "Setting location to [This.GetName]"
+								log = "Oh no Probe cant reach target. Well we still can jump"
 								root = {
-									solar_system = {
-										IF = {
-											limit = {
-												exists = space_owner
-											}
-											space_owner = {
-												random_list = {
-													7 = {
-														country_event = {
-															id = mem_surveyor.7
-														}
+									if = {
+										limit = {
+											exists = solar_system.space_owner
+										}
+										solar_system.space_owner = {
+											random_list = {
+												7 = {
+													country_event = {
+														id = mem_surveyor.7
 													}
-													93 = {
-													}
+												}
+												93 = {
 												}
 											}
 										}
@@ -548,6 +482,7 @@ fleet_event = {
 							}
 						}
 						failed = {
+							wait = 180
 							effect = {
 								id = mem_surveyor.vanilla.5
 								# log = "Found nothing"
@@ -988,7 +923,7 @@ country_event = {
 				NOT = {
 					has_civic = civic_machine_terminator
 				}
-			}			
+			}
 		}
 	}
 	immediate = {
@@ -3030,7 +2965,7 @@ country_event = {
 							# check that the random list won't come up empty
 							OR = {
 								energy_candidate = yes
-								mineral_candidate = yes						
+								mineral_candidate = yes
 								physics_candidate = yes
 								society_candidate = yes
 								engineering_candidate = yes
@@ -3058,7 +2993,7 @@ country_event = {
 							# check that the random list won't come up empty
 							OR = {
 								energy_candidate = yes
-								mineral_candidate = yes						
+								mineral_candidate = yes
 								physics_candidate = yes
 								society_candidate = yes
 								engineering_candidate = yes
@@ -3157,7 +3092,7 @@ country_event = {
 					10 = {
 						modifier = {
 							factor = 0
-							event_target:chosen_planet = {								
+							event_target:chosen_planet = {
 								physics_candidate = no
 							}
 						}
@@ -3227,7 +3162,6 @@ country_event = {
 							factor = 0
 							event_target:chosen_planet = {
 								engineering_candidate = no
-							
 							}
 						}
 						event_target:chosen_planet = {
@@ -3825,7 +3759,7 @@ country_event = {
 		}
 		set_country_flag = mem_surveyor_will_go_berserk
 		set_country_type = mem_surveyor_country_red
-		set_country_flag = revengeful_patron  # can bombard rule
+		set_country_flag = revengeful_patron		# can bombard rule
 		set_global_flag = mem_surveyor_went_berserk
 		set_name = "Berserker Probe"
 		change_country_flag = {
@@ -4567,8 +4501,9 @@ country_event = {
 	notification_event_icon_frame = 1
 	trigger = {
 		is_ai = no
-		NOT = { has_country_flag = mem_dont_show_mem_surveyor213 }
-		
+		NOT = {
+			has_country_flag = mem_dont_show_mem_surveyor213
+		}
 		FROM = {
 			is_country_type = mem_surveyor_country_red
 		}
@@ -4580,7 +4515,6 @@ country_event = {
 		hidden_effect = {
 			set_country_flag = mem_dont_show_mem_surveyor213
 		}
-		
 	}
 }
 
@@ -4598,7 +4532,9 @@ country_event = {
 	notification_event_icon_frame = 1
 	trigger = {
 		is_ai = no
-		NOT = { has_country_flag = mem_dont_show_mem_surveyor214 }
+		NOT = {
+			has_country_flag = mem_dont_show_mem_surveyor214
+		}
 		FROM.owner = {
 			is_country_type = mem_surveyor_country_red
 		}
@@ -4616,9 +4552,7 @@ country_event = {
 		hidden_effect = {
 			set_country_flag = mem_dont_show_mem_surveyor214
 		}
-
 	}
-
 }
 
 # Surveyor construct outpost if they own a planet, but nobody else does
@@ -6753,26 +6687,23 @@ country_event = {
 					}
 				}
 			}
-			
-				
-				FROMFROMFROM = {
-					random_owned_ship = {
-						limit = {
-							is_ship_size = mem_surveyor_primary
-						}
-						#Is ship class
-						mem_surveyor_berserker_mode_attrition_ship_debuff_add = {
-							AMOUNT = -30
-						}
+			FROMFROMFROM = {
+				random_owned_ship = {
+					limit = {
+						is_ship_size = mem_surveyor_primary
 					}
-				}
-				FROM = {
-					mem_surveyor_berserker_mode_attrition_add = {
+					#Is ship class
+					mem_surveyor_berserker_mode_attrition_ship_debuff_add = {
 						AMOUNT = -30
 					}
-					# log = "Attrition: [This.mem_surveyor_attrition_counter]"
 				}
-			
+			}
+			FROM = {
+				mem_surveyor_berserker_mode_attrition_add = {
+					AMOUNT = -30
+				}
+				# log = "Attrition: [This.mem_surveyor_attrition_counter]"
+			}
 			every_playable_country = {
 				limit = {
 					is_ai = no
