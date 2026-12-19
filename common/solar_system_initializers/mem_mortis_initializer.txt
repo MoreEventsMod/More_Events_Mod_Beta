@@ -4,6 +4,7 @@ mem_mortis_system_initializer = {
 	flags = {
 		unique_system
 		natural_spectacle_system
+		mem_mortis_system
 	}
 	asteroid_belt = {
 		type = rocky_asteroid_belt
@@ -31,6 +32,10 @@ mem_mortis_system_initializer = {
 		# 	has_leviathans = yes
 		# 	add = @spawn_system_extreme
 		# }
+		# modifier = {
+		# 	add = 50
+		# 	is_rim_system = yes
+		# }
 		modifier = {
 			factor = 0
 			is_fe_cluster = yes
@@ -51,12 +56,14 @@ mem_mortis_system_initializer = {
 		set_star_flag = mem_surveyor_curio
 		set_star_flag = mem_surveyor_curio_myco
 		root = {
-			mem_mortis_setup_spore_system = yes
+			mem_mortis_setup_spore_system = {
+				LOCATION = event_target:mem_mortis_star
+			}
 		}
 		if = {
 			limit = {
 				has_necroids = yes
-				has_aquatics = yes
+				# has_aquatics = yes
 			}
 			create_country = {
 				name = "NAME_Deserters"
@@ -244,7 +251,6 @@ mem_mortis_system_initializer = {
 							name = "Alduin"
 						}
 					}
-					
 					set_aggro_range_measure_from = self
 					set_aggro_range = 500
 					set_location = {
@@ -387,8 +393,220 @@ mem_mortis_system_initializer = {
 		}
 	}
 	init_effect = {
-		every_system_planet = {
+		# spawn_system = {
+		# 	min_distance >= 5
+		# 	max_distance <= 11
+		# 	direction = rimwards
+		# 	initializer = "mem_mortis_beacon_system_initializer"
+		# 	hyperlane = no
+		# 	is_discovered = no
+		# 	effect = {
+		# 		add_hyperlane = {
+		# 			from = prev
+		# 			to = this
+		# 		}
+		# 	}
+		# }
+		set_star_flag = mem_mortis_system
+		create_cluster = {
+			id = mem_mortis_cluster
+			radius = 120
+			center = this.solar_system
+		}
+	}
+	neighbor_system = {
+		distance = {
+			min = 5
+			max = 100
+		}
+		initializer = "mem_mortis_beacon_system_initializer"
+	}
+	prevent_anomalies = yes
+}
+
+mem_mortis_beacon_system_initializer = {
+	name = "NAME_Meridia"	# Merid-Nunda
+	class = "sc_neutron_star"
+	flags = {
+		unique_system
+		# natural_spectacle_system
+		hostile_system
+		crisis_spawn_exclude
+	}
+	asteroid_belt = {
+		type = rocky_asteroid_belt
+		radius = 185
+	}
+	asteroid_belt = {
+		type = icy_asteroid_belt
+		radius = 335
+	}
+	planet = {
+		name = "NAME_Meridia"
+		class = "pc_neutron_star"
+		orbit_distance = 0
+		orbit_angle = 0
+		size = 27
+		has_ring = no
+		init_effect = {
+			save_global_event_target_as = mem_mortis_star_beacon
+		}
+	}
+	# planet = {
+	# 	orbit_distance = 135
+	# 	class = pc_machine_broken
+	# 	orbit_angle = 50
+	# 	size = 25
+	# 	name = "NAME_Observation_Terminal"
+	# 	init_effect = {
+	# 		prevent_anomaly = yes
+	# 		clear_deposits = yes
+	# 		save_event_target_as = observation_terminal
+	# 		create_archaeological_site = site_ancient_robot_world
+	# 	}
+	# }
+	change_orbit = 50
+	planet = {
+		class = pc_asteroid
+		orbit_distance = 0
+		orbit_angle = {
+			min = 33
+			max = 90
+		}
+		init_effect = {
 			prevent_anomaly = yes
+			clear_deposits = yes
+			set_deposit = d_volatile_motes_1
+		}
+	}
+	planet = {
+		count = 3
+		class = pc_asteroid
+		orbit_distance = 0
+		orbit_angle = {
+			min = 33
+			max = 90
+		}
+		init_effect = {
+			prevent_anomaly = yes
+			random_list = {
+				4 = {
+					clear_deposits = yes
+				}
+				2 = {
+					clear_deposits = yes
+					set_deposit = d_minerals_1					#"bedraggled"
+				}
+			}
+		}
+	}
+	change_orbit = 75
+	planet = {
+		class = pc_ice_asteroid
+		orbit_distance = 0
+		orbit_angle = {
+			min = 33
+			max = 90
+		}
+		init_effect = {
+			prevent_anomaly = yes
+			clear_deposits = yes
+			set_deposit = d_rare_crystals_1
+		}
+	}
+	planet = {
+		count = 4
+		class = pc_ice_asteroid
+		orbit_distance = 0
+		orbit_angle = {
+			min = 33
+			max = 90
+		}
+		init_effect = {
+			prevent_anomaly = yes
+			random_list = {
+				4 = {
+					clear_deposits = yes
+				}
+				2 = {
+					clear_deposits = yes
+					set_deposit = d_minerals_1
+				}
+			}
+		}
+	}
+	prevent_anomalies = yes
+	max_instances = 1
+	init_effect = {
+		# curio flags for the probe
+		set_star_flag = mem_surveyor_curio
+		# set_star_flag = mem_surveyor_curio_myco
+		root = {
+			mem_mortis_setup_spore_system = {
+				LOCATION = event_target:mem_mortis_star_beacon
+			}
+		}
+		star = {
+			create_ambient_object = {
+				type = "extradimensional_2"
+				location = this
+			}
+			last_created_ambient_object = {
+				set_ambient_object_flag = mem_extradimensional_system_effect
+				set_location = {
+					target = prev
+					distance = 0
+					angle = random
+				}
+			}
+			create_ambient_object = {
+				type = "extradimensional_1"
+				location = this
+			}
+			last_created_ambient_object = {
+				set_ambient_object_flag = mem_extradimensional_system_effect
+				set_location = {
+					target = prev
+					distance = 0
+					angle = random
+				}
+			}
+		}
+		every_system_planet = {
+			clear_deposits = yes
+			random_list = {
+				1 = {
+					add_deposit = d_physics_1
+				}
+				1 = {
+					add_deposit = d_physics_3
+				}
+				1 = {
+					add_deposit = d_physics_5
+				}
+				1 = {
+					add_deposit = d_physics_2
+				}
+				1 = {
+					add_deposit = d_physics_4
+				}
+			}
+		}
+		# spawn anomaly to get relic		
+		closest_system = {
+			min_steps = 4
+			max_steps = 10
+			random_system_planet = {
+				limit = {
+					has_anomaly = no
+					NOT = {
+						exists = archaeological_site
+					}
+				}
+				add_anomaly = {
+					category = mem_mortis_beacon_planet_category
+				}
+			}
 		}
 	}
 }
@@ -438,7 +656,6 @@ mem_mortis_system_foundation_initializer = {
 					#picture = pc_mem_mortis_blood
 					entity = mem_ocean_planet_01_entity
 				}
-				
 			}
 		}
 		moon = {
@@ -493,15 +710,12 @@ mem_mortis_system_foundation_initializer = {
 			init_effect = {
 				save_event_target_as = mem_mortis_system_foundation_initializer_planet_3
 				add_deposit = d_mem_mortis_cyber
-				
-				
 				set_planet_entity = {
 					#picture = pc_mem_mortis_living_metal
 					entity = mem_ocean_planet_03_entity
 				}
 			}
 		}
-		
 	}
 	usage = misc_system_init
 	usage_odds = {
@@ -578,8 +792,6 @@ mem_mortis_system_foundation_initializer = {
 						fleet_cache_recalc = no
 						design = NAME_Behemoth_04
 						name = "Jörmungandr"
-
-						
 					}
 				}
 				add_modifier = {
@@ -589,7 +801,6 @@ mem_mortis_system_foundation_initializer = {
 					id = mem_mortis.620
 					days = 360
 				}
-				
 				set_fleet_stance = aggressive
 				set_aggro_range_measure_from = self
 				set_aggro_range = 1000

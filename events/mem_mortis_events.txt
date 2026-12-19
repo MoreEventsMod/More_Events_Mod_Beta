@@ -29,6 +29,38 @@ country_event = {
 	}
 	option = {
 		name = FASCINATING
+		create_fleet = {
+			name = "NAME_mem_mortis_guards"
+			settings = {
+				can_upgrade = no
+				can_change_composition = no
+				# can_change_leader = no
+				can_disband = no
+				spawn_debris = no
+				is_boss = yes
+			}
+			effect = {
+				set_owner = root
+				# set_fleet_bombardment_stance = mem_mortis_fungi_bombardment			
+				create_ship = {
+					fleet_cache_recalc = no
+					design = NAME_artifact_dreadnought
+					prefix = no
+					upgradable = no
+					effect = {
+						set_name = MEM_MORTIS_SPORE
+					}
+				}
+				set_location = {
+					target = root.capital_scope
+					distance = 100
+					angle = random
+				}
+			}
+		}
+	}
+	option = {
+		name = FASCINATING
 		capital_scope = {
 			spawn_system = {
 				initializer = mem_mortis_system_initializer
@@ -56,7 +88,7 @@ country_event = {
 								set_owner = event_target:mem_mortis_create_spore_country
 								# set_fleet_bombardment_stance = mem_mortis_fungi_bombardment
 								mem_mortis_spawn_spore_ships = {
-									COUNT = 60
+									COUNT = 30
 								}
 								set_location = {
 									target = event_target:mem_mortis_star
@@ -364,6 +396,22 @@ first_contact_event = {
 	}
 	option = {
 		name = mem_mortis.102.a
+	}
+	option = {
+		name = mem_mortis.102.b
+		trigger = {
+			owner = {
+				is_reanimator = yes
+			}
+		}
+		owner = {
+			add_monthly_resource_mult = {
+				resource = unity
+				value = @tier1unityreward
+			}
+		}
+	}
+	after = {
 		owner = {
 			give_dna = {
 				ship_category = mem_mortis_spore
@@ -377,7 +425,13 @@ country_event = {
 	id = mem_mortis.113
 	hide_window = yes
 	is_triggered_only = yes
+	trigger = {
+		NOT = {
+			has_global_flag = mem_mortis_got_aura
+		}
+	}
 	immediate = {
+		set_global_flag = mem_mortis_got_aura
 		every_playable_country = {
 			limit = {
 				has_encountered_mem_mortis = yes
@@ -721,16 +775,14 @@ ship_event = {
 		owner = {
 			is_ai = no
 		}
-		
 		from = {
 			has_star_flag = mem_mortis_system_foundation_initializer
 		}
 		solar_system = {
 			any_fleet_in_system = {
-			has_fleet_flag = mem_mortis_guardian_kaiju
+				has_fleet_flag = mem_mortis_guardian_kaiju
+			}
 		}
-		}
-		
 	}
 	immediate = {
 	}
@@ -830,3 +882,328 @@ fleet_event = {
 		}
 	}
 }
+
+fleet_event = {
+	id = mem_mortis.625
+	hide_window = yes
+	is_triggered_only = yes
+	immediate = {
+		reroll_random = yes
+		queue_actions = {
+			repeat = {
+				find_random_planet = {
+					trigger = {
+						id = "mem_mortis_hunters.1a"
+						NOT = {
+							has_carrier_flag = mem_mortis_hunters_visited
+						}
+					}
+					found_planet = {
+						move_to = this
+						orbit_planet = this
+						effect = {
+							id = "mem_mortis_hunters.1b"
+							set_timed_carrier_flag = {
+								flag = mem_mortis_hunters_visited
+								days = 180
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+}
+
+# Anomaly survey success
+ship_event = {
+	id = mem_mortis.700
+	title = "mem_mortis.700.name"
+	desc = "mem_mortis.700.desc"
+	picture = "GFX_evt_space_debris"
+	is_triggered_only = yes
+	# specimen = mem_mortis
+	option = {
+		name = mem_mortis.700.a
+		owner = {
+			add_relic = r_mem_mortis_aidirems_beacon			# GFX_specimen_ytterite_kaleidoscopic_fascinator
+			hidden_effect = {
+				country_event = {
+					id = mem_mortis.705					# leader story event with necro portrait
+					scopes = {
+						from = root
+					}
+					days = 1
+				}
+			}
+		}
+	}
+	option = {
+		name = mem_mortis.700.b
+		owner = {
+			add_resource = {
+				alloys = 5000
+			}
+			large_artifact_reward = yes
+		}
+	}
+}
+
+# A NEW HAND TOUCHES THE BEACON
+country_event = {
+	id = mem_mortis.705
+	title = mem_mortis.705.name
+	desc = mem_mortis.705.desc
+	picture = GFX_evt_cosmic_storms_stormbound
+	event_window_type = leader_story
+	event_picture_background = "GFX_leader_recruitment_bg_legendary_beholder"
+	picture_event_data = {
+		portrait = event_target:mem_mortis_meridia
+	}
+	location = from
+	is_triggered_only = yes
+	immediate = {
+		event_target:global_event_country = {
+			create_saved_leader = {
+				key = mem_mortis_meridia
+				species = last_created_species
+				event_leader = yes
+				class = scientist
+				tier = leader_tier_legendary
+				name = "NAME_mem_mortis_meridia"
+				skill = 4
+				randomize_traits = no
+				background_ethic = ethic_authoritarian
+				gender = female
+				immortal = yes
+				effect = {
+					save_global_event_target_as = mem_mortis_meridia
+					change_leader_portrait = mem_theophany_god_T5_ruler
+				}
+			}
+		}
+	}
+	# accpt quest
+	option = {
+		name = mem_mortis.705.a
+
+		enable_special_project = {
+			name = MEM_MORTIS_BEACON
+			location = event_target:mem_mortis_star_beacon
+		}
+	}
+	# decline quest
+	option = {
+		name = mem_mortis.705.b
+		response_text = mem_mortis.705.b.reponse
+		is_dialog_only = yes
+		hidden_effect = {
+			set_country_flag = mem_mortis_705
+		}
+		remove_relic = r_mem_mortis_aidirems_beacon
+		add_monthly_resource_mult = {
+			resource = unity
+			value = @unityreward
+		}
+	}
+	# why should we help you
+	option = {
+		name = mem_mortis.705.c
+		is_dialog_only = yes
+		response_text = mem_mortis.705.c.reponse
+	}
+	option = {
+		name = mem_mortis.705.d
+		exclusive_trigger = {
+			has_country_flag = mem_mortis_705
+		}
+		hidden_effect = {
+			remove_country_flag = mem_mortis_705
+		}
+		remove_relic = r_mem_mortis_aidirems_beacon
+	}
+}
+
+# dropped the relic in the rift, get ship
+country_event = {
+	id = mem_mortis.710
+	title = mem_mortis.710.name
+	desc = mem_mortis.710.desc
+	picture = GFX_evt_cosmic_storms_stormbound
+	event_window_type = leader_story
+	event_picture_background = "GFX_leader_recruitment_bg_legendary_beholder"
+	
+	picture_event_data = {
+		portrait = event_target:mem_mortis_meridia
+	}
+	location = from
+	is_triggered_only = yes
+	immediate = {
+		from = {
+			every_system_ambient_object = {
+				limit = {
+					has_ambient_object_flag = mem_extradimensional_system_effect
+				}
+				destroy_ambient_object = this
+			}
+			star = {
+				change_pc = pc_m_star
+				solar_system = {
+					set_star_class = sc_m
+				}
+				create_ambient_object = {
+					type = "star_explosion"
+					play_animation_once = yes
+					location = this
+				}
+				last_created_ambient_object = {
+					set_location = {
+						target = prev
+						distance = 0
+						angle = random
+					}
+				}
+			}
+		}
+	}
+	option = {
+		name = mem_mortis.710.a
+		response_text = mem_mortis.710.a.response
+		is_dialog_only = yes
+		hidden_effect = {
+			set_country_flag = mem_mortis_710
+		}
+		create_fleet = {
+			name = "NAME_mem_dawn_bringer"
+			settings = {
+				can_upgrade = no
+				can_change_composition = no
+				can_disband = no
+				spawn_debris = no
+				is_boss = yes
+			}
+			effect = {
+				set_owner = root
+				create_ship = {
+					design = NAME_artifact_dreadnought
+					prefix = no
+					upgradable = no
+					effect = {
+						set_name = NAME_mem_dawn_bringer
+					}
+				}
+				set_location = {
+					target = from.star
+					distance = 100
+					angle = random
+				}
+			}
+		}
+	}
+	option = {
+		name = mem_mortis.710.b
+		response_text = mem_mortis.710.b.response
+		is_dialog_only = yes
+		hidden_effect = {
+			set_country_flag = mem_mortis_710
+		}
+		create_fleet = {
+			name = "NAME_mem_dawn_bringer"
+			settings = {
+				can_upgrade = no
+				can_change_composition = no
+				can_disband = no
+				spawn_debris = no
+				is_boss = yes
+			}
+			effect = {
+				set_owner = root
+				create_ship = {
+					design = NAME_artifact_dreadnought
+					prefix = no
+					upgradable = no
+					effect = {
+						set_name = NAME_mem_dawn_bringer
+					}
+				}
+				set_location = {
+					target = from.star
+					distance = 100
+					angle = random
+				}
+			}
+		}
+	}
+	option = {
+		name = mem_mortis.710.c
+		response_text = mem_mortis.710.c.response
+		is_dialog_only = yes
+		hidden_effect = {
+			set_country_flag = mem_mortis_710
+		}
+		trigger = {
+			is_reanimator = yes
+		}
+		add_modifier = {
+			modifier = mem_mortis_reanimator_study
+		}
+	}
+	option = {
+		name = mem_mortis.710.d		
+		exclusive_trigger = {
+			has_country_flag = mem_mortis_710
+		}
+		hidden_effect = {
+			remove_country_flag = mem_mortis_710
+		}
+		remove_relic = r_mem_mortis_aidirems_beacon
+		hidden_effect = {
+			remove_saved_leader = mem_mortis_meridia
+		}
+	}
+	
+}
+
+# fleet_event = {
+# 	id = mem_mortis.800
+# 	is_triggered_only = yes
+# 	hide_window = yes
+# 	immediate = {
+# 		set_fleet_flag = mem_mortis_used_ability
+# 		solar_system = {
+# 			every_fleet_in_system = {
+# 				limit = {
+# 					owner = {
+# 						is_same_value = root.owner
+# 					}
+# 				}
+# 				repair_shield_percentage = 1
+# 			}
+# 		}
+# 	}
+# }
+# fleet_event = {
+# 	id = mem_mortis.805
+# 	is_triggered_only = yes
+# 	hide_window = yes
+# 	immediate = {
+# 		add_modifier = {
+# 			modifier = mem_mortis_break_all_shields
+# 			days = 5
+# 		}
+# 		set_fleet_flag = mem_mortis_used_ability
+# 		solar_system = {
+# 			every_fleet_in_system = {
+# 				limit = {
+# 					owner = {
+# 						is_same_value = root.owner
+# 					}
+# 				}
+# 				add_modifier = {
+# 					modifier = mem_mortis_break_all_shields_fleet_buff
+# 					days = 180
+# 				}
+# 			}
+# 		}
+# 	}
+# }

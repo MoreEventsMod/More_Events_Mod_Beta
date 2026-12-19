@@ -2684,7 +2684,7 @@ carrier_event = {
 					}
 					is_artificial = yes
 				}
-				carrier_is_type = planet # arkships dont have armies
+				carrier_is_type = planet				# arkships dont have armies
 			}
 			# set_timed_carrier_flag = {
 			# 	flag = mem_scfe_xenomorph_country_invade_planet
@@ -4559,7 +4559,7 @@ fleet_event = {
 		name = mem_asp.33.3
 		trigger = {
 			owner = {
-				is_xenophobe = no				
+				is_xenophobe = no
 			}
 		}
 		owner = {
@@ -4567,7 +4567,6 @@ fleet_event = {
 				name = mem_ASP_WHITE_MOLLUSC_MAMMAL_PROJECT
 				location = from.planet
 			}
-			
 		}
 	}
 	option = {
@@ -4590,7 +4589,7 @@ fleet_event = {
 			owner = {
 				OR = {
 					is_pacifist = yes
-					is_xenophile = yes					
+					is_xenophile = yes
 				}
 			}
 		}
@@ -4619,10 +4618,9 @@ fleet_event = {
 				food = 500
 			}
 		}
-		
 	}
 	option = {
-		name = FASCINATING	
+		name = FASCINATING
 		owner = {
 			add_monthly_resource_mult = {
 				resource = unity
@@ -6122,12 +6120,25 @@ carrier_event = {
 	trigger = {
 		years_passed > 25
 		NOT = {
-			has_global_flag = mem_scfe_roots_started
+			has_global_flag = mem_scfe_roots_happened
+		}
+		mem_scfe_is_continental = yes
+		planet_size >= 15
+		is_artificial = no
+		is_terraforming = no
+		NOR = {
+			has_carrier_flag = colony_event
+			has_carrier_flag = megastructure
+			has_carrier_flag = has_megastructure
+			has_modifier = lush_planet
+			has_modifier = ultra_rich
+			has_modifier = mineral_rich
 		}
 		exists = owner
 		owner = {
 			is_wilderness_empire = no
 			is_homicidal = no
+			is_nomadic = no
 			NOT = {
 				has_country_flag = mem_scfe_rooted
 			}
@@ -6138,25 +6149,12 @@ carrier_event = {
 				}
 				count > 3
 			}
-			any_owned_planet = {
-				mem_scfe_is_continental = yes
-				planet_size >= 15
-				is_terraforming = no
-				NOR = {
-					has_carrier_flag = colony_event
-					has_carrier_flag = megastructure
-					has_carrier_flag = has_megastructure
-					has_modifier = lush_planet
-					has_modifier = ultra_rich
-					has_modifier = mineral_rich
-				}
-			}
 		}
 	}
 	immediate = {
 		set_carrier_flag = mem_scfe_roots
 		set_carrier_flag = colony_event
-		set_global_flag = mem_scfe_roots_started
+		set_global_flag = mem_scfe_roots_happened
 		save_global_event_target_as = mem_scfe_roots_planet
 		owner = {
 			save_global_event_target_as = mem_scfe_roots_owner
@@ -7226,7 +7224,7 @@ carrier_event = {
 				remove_carrier_flag = mem_scfe_roots
 			}
 			# End/Restart the chain
-			remove_global_flag = mem_scfe_roots_started
+			# remove_global_flag = mem_scfe_roots_happened
 			mem_scfe_roots_cleanup = yes
 			fromfrom = {
 				end_event_chain = mem_scfe_roots_chain
@@ -7522,7 +7520,7 @@ country_event = {
 	after = {
 		hidden_effect = {
 			country_event = {
-				id = mem_scfe_roots.22
+				id = mem_scfe_roots.23
 				days = 3600
 			}
 		}
@@ -7976,39 +7974,26 @@ country_event = {
 }
 
 country_event = {
-	id = mem_scfe_roots.22
-	hide_window = yes
-	is_triggered_only = yes
-	immediate = {
-		if = {
-			limit = {
-				event_target:mem_scfe_roots_planet = {
-					has_carrier_flag = mem_scfe_roots
-				}
-			}
-			country_event = {
-				id = mem_scfe_roots.23
-			}
-		}
-	}
-}
-
-country_event = {
 	id = mem_scfe_roots.23
 	title = mem_scfe_roots.23.name
 	desc = mem_scfe_roots.23.desc
 	picture = GFX_evt_aggressive_flora
 	show_sound = event_dangerous_animals
 	is_triggered_only = yes
+	trigger = {
+		event_target:mem_scfe_roots_planet = {
+			has_carrier_flag = mem_scfe_roots
+		}
+	}
 	option = {
 		name = UNFORTUNATE
 		end_event_chain = mem_scfe_roots_chain
 		event_target:mem_scfe_roots_planet = {
-			if = {
-				limit = {
-					is_colony = yes
+			every_planet_army = {
+				kill_pop_group = {
+					pop_group = THIS
+					percentage = 0.5
 				}
-				destroy_colony = yes
 			}
 			add_modifier = {
 				modifier = mem_scfe_rooted_death
@@ -8016,7 +8001,6 @@ country_event = {
 			}
 			hidden_effect = {
 				mem_scfe_roots_cleanup = yes
-				set_carrier_flag = cant_be_colonized
 			}
 		}
 		hidden_effect = {
@@ -8036,7 +8020,7 @@ ship_event = {
 			has_global_flag = mem_scfe_had_soulofarts
 		}
 		years_passed > 12
-		mid_game_years_passed < 1 # we dont want this to randomly appear after many years
+		mid_game_years_passed < 1		# we dont want this to randomly appear after many years
 		solar_system = {
 			NOT = {
 				exists = space_owner
@@ -8258,7 +8242,6 @@ fleet_event = {
 		from = {
 			set_site_progress_locked = no
 			planet = {
-			
 				remove_carrier_flag = has_megastructure
 			}
 		}
@@ -10839,7 +10822,7 @@ ship_event = {
 			has_global_flag = mem_scfe_had_kingunderground
 		}
 		years_passed > 14
-		mid_game_years_passed < 1 # we dont want this to randomly appear after many years
+		mid_game_years_passed < 1		# we dont want this to randomly appear after many years
 		solar_system = {
 			NOT = {
 				exists = space_owner
@@ -11055,6 +11038,21 @@ fleet_event = {
 				multiplier = 0.5
 				days = -1
 			}
+		}
+	}
+	option = {
+		name = mem_scfe_king_of_underground_city.4.e
+		trigger = {
+			owner = {
+				is_nomadic = yes
+			}
+		}
+		owner = {
+			add_modifier = {
+				modifier = mem_scfe_tomb_of_the_king_nomads
+				days = -1
+			}
+			large_artifact_reward = yes
 		}
 	}
 }
