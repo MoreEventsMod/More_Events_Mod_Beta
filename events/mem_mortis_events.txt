@@ -431,25 +431,86 @@ country_event = {
 	}
 	immediate = {
 		set_global_flag = mem_mortis_got_aura
-		every_playable_country = {
-			limit = {
-				has_encountered_mem_mortis = yes
-			}
-			country_event = {
-				id = mem_mortis.120
-			}
-		}
+		# event_target:abducted_scientist@event_target:pre_ftl_country = {
+		# }
+		# every_playable_country = {
+		# 	limit = {
+		# 		# has_encountered_mem_mortis = yes
+		# 	}
+		# 	country_event = {
+		# 		id = mem_mortis.120
+		# 	}
+		# }
 		if = {
 			limit = {
 				exists = event_target:mem_mortis_star
 				has_shroud_dlc = yes
 			}
 			event_target:mem_mortis_star = {
-				solar_system = {
-					spawn_psionic_aura = {
-						owner = root
-						type = mem_mortis_aura
-						update_type = yes
+				if = {
+					limit = {
+						solar_system = {
+							any_fleet_in_system = {
+								owner = {
+									is_country_type = mem_mortis_type
+								}
+							}
+						}
+					}
+					solar_system = {
+						spawn_psionic_aura = {
+							owner = root
+							type = mem_mortis_aura
+							update_type = yes
+						}
+						every_neighbor_system = {
+							limit = {
+								exists = owner
+								owner = {
+									is_country_type = default
+								}
+							}
+							owner = {
+								country_event = {
+									id = mem_mortis.120
+									days = 2
+								}
+							}
+						}
+					}
+				}
+			}
+			event_target:mem_mortis_star_beacon = {
+				if = {
+					limit = {
+						solar_system = {
+							any_fleet_in_system = {
+								owner = {
+									is_country_type = mem_mortis_type
+								}
+							}
+						}
+					}
+					solar_system = {
+						spawn_psionic_aura = {
+							owner = root
+							type = mem_mortis_aura
+							update_type = yes
+						}
+					}
+					every_neighbor_system = {
+						limit = {
+							exists = owner
+							owner = {
+								is_country_type = default
+							}
+						}
+						owner = {
+							country_event = {
+								id = mem_mortis.120
+								days = 3
+							}
+						}
 					}
 				}
 			}
@@ -479,9 +540,16 @@ country_event = {
 	is_triggered_only = yes
 	trigger = {
 		has_encountered_mem_mortis = yes
-		
+		NOT = {
+			has_country_flag = mem_mortis_120
+		}
 	}
 	immediate = {
+		# im using timed flags so i dont have to clear them 
+		set_timed_country_flag = {
+			flag = mem_mortis_120
+			days = 30
+		}
 		# hidden_effect = {
 		# 	event_target:mem_mortis_star = {
 		# 		solar_system = {
@@ -991,7 +1059,6 @@ country_event = {
 	# accpt quest
 	option = {
 		name = mem_mortis.705.a
-
 		enable_special_project = {
 			name = MEM_MORTIS_BEACON
 			location = event_target:mem_mortis_star_beacon
@@ -1037,7 +1104,6 @@ country_event = {
 	picture = GFX_evt_cosmic_storms_stormbound
 	event_window_type = leader_story
 	event_picture_background = "GFX_leader_recruitment_bg_legendary_beholder"
-	
 	picture_event_data = {
 		portrait = event_target:mem_mortis_meridia
 	}
@@ -1154,7 +1220,7 @@ country_event = {
 		}
 	}
 	option = {
-		name = mem_mortis.710.d		
+		name = mem_mortis.710.d
 		exclusive_trigger = {
 			has_country_flag = mem_mortis_710
 		}
@@ -1166,7 +1232,6 @@ country_event = {
 			remove_saved_leader = mem_mortis_meridia
 		}
 	}
-	
 }
 
 # fleet_event = {
