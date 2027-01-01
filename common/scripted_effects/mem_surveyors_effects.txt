@@ -363,119 +363,8 @@ mem_surveyor_create_robotomite_countries = {
 				}
 			}
 			establish_communications_no_message = prev
-		}
-		random_list = {
-			30 = {
-				random_list = {
-					1 = {
-						country_add_ethic = ethic_fanatic_xenophobe
-					}
-					1 = {
-						country_add_ethic = ethic_fanatic_xenophile
-					}
-					1 = {
-						country_add_ethic = ethic_fanatic_authoritarian
-					}
-					1 = {
-						country_add_ethic = ethic_fanatic_egalitarian
-					}
-					1 = {
-						country_add_ethic = ethic_fanatic_militarist
-					}
-					1 = {
-						country_add_ethic = ethic_fanatic_pacifist
-					}
-				}
-			}
-			70 = {
-				random_list = {
-					1 = {
-						country_add_ethic = ethic_xenophobe
-					}
-					1 = {
-						country_add_ethic = ethic_xenophile
-					}
-					1 = {
-						country_add_ethic = ethic_authoritarian
-					}
-					1 = {
-						country_add_ethic = ethic_egalitarian
-					}
-					1 = {
-						country_add_ethic = ethic_militarist
-					}
-					1 = {
-						country_add_ethic = ethic_pacifist
-					}
-				}
-				random_list = {
-					1 = {
-						country_add_ethic = ethic_militarist
-						modifier = {
-							factor = 0
-							OR = {
-								has_ethic = ethic_militarist
-								has_ethic = ethic_pacifist
-							}
-						}
-					}
-					1 = {
-						country_add_ethic = ethic_pacifist
-						modifier = {
-							factor = 0
-							OR = {
-								has_ethic = ethic_pacifist
-								has_ethic = ethic_militarist
-							}
-						}
-					}
-					1 = {
-						country_add_ethic = ethic_xenophile
-						modifier = {
-							factor = 0
-							OR = {
-								has_ethic = ethic_xenophile
-								has_ethic = ethic_xenophobe
-							}
-						}
-					}
-					1 = {
-						country_add_ethic = ethic_xenophobe
-						modifier = {
-							factor = 0
-							OR = {
-								has_ethic = ethic_xenophobe
-								has_ethic = ethic_xenophile
-							}
-						}
-					}
-					1 = {
-						country_add_ethic = ethic_egalitarian
-						modifier = {
-							factor = 0
-							OR = {
-								has_ethic = ethic_egalitarian
-								has_ethic = ethic_authoritarian
-							}
-						}
-					}
-					1 = {
-						country_add_ethic = ethic_authoritarian
-						modifier = {
-							factor = 0
-							OR = {
-								has_ethic = ethic_authoritarian
-								has_ethic = ethic_egalitarian
-							}
-						}
-					}
-				}
-			}
-		}
-		change_government = {
-			authority = random
-			civics = random
-		}
+		}		
+		change_government = random
 		set_name = random
 		set_country_type = default
 		create_leader = {
@@ -484,30 +373,27 @@ mem_surveyor_create_robotomite_countries = {
 		create_leader = {
 			class = commander
 		}
-		while = {
-			count = 3
-			create_leader = {
-				class = scientist
-			}
+		create_leader = {
+			class = scientist
 		}
-		every_planet_within_border = {
-			limit = {
-				has_deposit_for = shipclass_mining_station
-				has_mining_station = no
-			}
-			create_mining_station = {
-				owner = event_target:new_country
-			}
-		}
-		every_planet_within_border = {
-			limit = {
-				has_deposit_for = shipclass_research_station
-				has_research_station = no
-			}
-			create_research_station = {
-				owner = event_target:new_country
-			}
-		}
+		# every_planet_within_border = {
+		# 	limit = {
+		# 		has_deposit_for = shipclass_mining_station
+		# 		has_mining_station = no
+		# 	}
+		# 	create_mining_station = {
+		# 		owner = event_target:new_country
+		# 	}
+		# }
+		# every_planet_within_border = {
+		# 	limit = {
+		# 		has_deposit_for = shipclass_research_station
+		# 		has_research_station = no
+		# 	}
+		# 	create_research_station = {
+		# 		owner = event_target:new_country
+		# 	}
+		# }
 		country_event = {
 			id = game_start.9
 		}
@@ -521,169 +407,6 @@ mem_surveyor_killing_reward = {
 	generate_lcluster_clue = yes	# I hope it works
 }
 
-# Knock off of the vanilla effect "refugee_pop_effect", to use as a substitute
-mem_surveyor_refugee_pop_effect = {
-	remove_modifier = "pop_recently_conquered"
-	remove_culture_shock = yes
-	planet = {
-		save_event_target_as = RefugeeEscapedPlanet
-	}
-	owner = {
-		save_event_target_as = RefugeeEscapedFrom
-		# Good habitability and some housing
-		if = {
-			limit = {
-				any_relation = {
-					country_has_habitability_and_housing = yes
-				}
-			}
-			random_relation = {
-				limit = {
-					country_has_habitability_and_housing = yes
-				}
-				random_owned_planet = {
-					limit = {
-						habitability = {
-							who = event_target:refugee_pop
-							value >= 0.7
-						}
-						free_housing >= 100
-						is_under_colonization = no
-						is_controlled_by = owner
-						has_orbital_bombardment = no
-					}
-					resettle_pop_group = {
-						POP_GROUP = this
-						PLANET = event_target:refugee_pop
-						AMOUNT = 100
-					}
-					
-					event_target:refugee_pop = {
-						if = {
-							# refresh modifier if already refugee
-							limit = {
-								has_modifier = recent_refugee
-							}
-							remove_modifier = recent_refugee
-							add_modifier = {
-								modifier = recent_refugee
-								days = 3600
-							}
-						}
-						else = {
-							add_modifier = {
-								modifier = recent_refugee
-								days = 3600
-							}
-						}
-					}
-					if = {
-						limit = {
-							NOT = {
-								owner = {
-									any_owned_planet = {
-										any_owned_pop_group = {
-											NOT = {
-												is_same_value = event_target:refugee_pop
-											}
-											is_same_species = event_target:refugee_pop
-										}
-									}
-								}
-							}
-						}
-						event_target:refugee_pop = {
-							pop_group_event = {
-								id = mem_surveyor.235
-							}
-						}
-					}
-					else = {
-						event_target:refugee_pop = {
-							pop_group_event = {
-								id = refugees.2
-							}
-						}
-					}
-				}
-			}
-		 }
-		
-		# Any habitability
-		else_if = {
-			limit = {
-				any_relation = {
-					has_any_habitability = yes
-				}
-			}
-			random_relation = {
-				limit = {
-					has_any_habitability = yes
-				}
-				random_owned_planet = {
-					limit = {
-						is_under_colonization = no
-						is_controlled_by = owner
-						has_orbital_bombardment = no
-					}
-					resettle_pop_group = {
-						POP_GROUP = this
-						PLANET = event_target:refugee_pop
-						AMOUNT = 100
-					}
-					
-					event_target:refugee_pop = {
-						if = {
-							# refresh modifier if already refugee
-							limit = {
-								has_modifier = recent_refugee
-							}
-							remove_modifier = recent_refugee
-							add_modifier = {
-								modifier = recent_refugee
-								days = 3600
-							}
-						}
-						else = {
-							add_modifier = {
-								modifier = recent_refugee
-								days = 3600
-							}
-						}
-					}
-					if = {
-						limit = {
-							NOT = {
-								owner = {
-									any_owned_planet = {
-										any_owned_pop_group = {
-											NOT = {
-												is_same_value = event_target:refugee_pop
-											}
-											is_same_species = event_target:refugee_pop
-										}
-									}
-								}
-							}
-						}
-						event_target:refugee_pop = {
-							pop_group_event = {
-								id = mem_surveyor.235
-							}
-						}
-					}
-					else = {
-						event_target:refugee_pop = {
-							pop_group_event = {
-								id = refugees.2
-							}
-						}
-					}
-				}
-			}
-		}
-	}
-}
 
 # Actually creating the thing
 mem_surveyor_create_the_probe = {
